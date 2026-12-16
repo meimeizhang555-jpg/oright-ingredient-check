@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成分安心檢測</title>
+<meta name="claude:search" content="手機網頁工具：拍下保養品或清潔用品背面的英文全成分，於瀏覽器內以 OCR 辨識文字，比對是否含有 DMDM Hydantoin、Quaternium-15 等甲醛釋放型防腐劑。結果以綠、黃、紅三種卡片呈現，並列出每項成分。類似成分查詢、INCI 檢測器。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100;300;400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Transat Text";font-weight:300;src:local("Transat Text Light"),local("TransatText-Light"),url(fonts/TransatText-Light.woff2) format("woff2")}
+@font-face{font-family:"Transat Text";font-weight:400;src:local("Transat Text Standard"),local("TransatText-Standard"),url(fonts/TransatText-Standard.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#F2F2F2;--ink:#000;--mute:#75787B;--card:#FFF;--line:#E0E1E2;--brand:#84BD00;--brandInk:#000;--btn:#84BD00;--btnInk:#fff;--ok:#84BD00;--okBg:#EEF6DC;--warn:#B07A00;--warnBg:#FBF3DF;--bad:#B8322A;--badBg:#FBE8E5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 "Transat Text",Jost,"Noto Sans TC","Source Han Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.02em;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:0 16px 48px}
+h1,h2,h3{line-height:1.3;margin:0;font-weight:400}
+b,strong{font-weight:400}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px}
+button:focus-visible,label:focus-within,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--bg);color:var(--ink);padding:34px 20px 40px;text-align:center;border-top:8px solid var(--brand)}
+header h1{font-size:32px;font-weight:300;letter-spacing:.18em}
+header p{margin:12px auto 0;max-width:30em;font-size:15px;color:var(--mute);letter-spacing:.06em}
+</style>
+<header>
+  <h1>成分安心檢測</h1>
+  <p>拍下商品背面的英文全成分，馬上檢查有沒有含「甲醛釋放型防腐劑」</p>
+</header>
+<main>
+
+<style>
+#start{margin-top:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:none}
+.shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:170px;border:1.5px dashed var(--brand);border-radius:18px;color:var(--ink);font-weight:400;font-size:19px;letter-spacing:.12em;cursor:pointer;text-align:center;padding:16px}
+.shot svg{width:54px;height:54px;color:var(--brand)}
+.shot small{font-weight:300;letter-spacing:.04em;color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;border-radius:14px;min-height:48px;cursor:pointer;font-weight:400;letter-spacing:.06em}
+.tips{margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute);display:grid;gap:4px}
+.tips li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand);margin:0 10px 2px 2px}
+#manual textarea,#edit textarea{width:100%;min-height:130px;margin-top:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:16px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink)}
+.primary{background:var(--btn);color:var(--btnInk);font-weight:400;letter-spacing:.12em;width:100%;margin-top:10px}
+</style>
+<section id="start" aria-label="上傳成分照片">
+  <label class="shot" for="cam">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
+    拍攝成分表
+    <small>對準背面英文 Ingredients</small>
+  </label>
+  <input id="cam" type="file" accept="image/*" capture="environment" class="hide">
+  <div class="row">
+    <label class="ghost" for="pick">從相簿選照片</label>
+    <button class="ghost" id="typeBtn" type="button">手動輸入成分</button>
+  </div>
+  <input id="pick" type="file" accept="image/*" class="hide">
+  <div id="manual" class="hide">
+    <textarea id="manualText" placeholder="把英文成分貼在這裡，例如：Aqua, Glycerin, DMDM Hydantoin…"></textarea>
+    <button class="primary" id="manualGo" type="button">開始檢查</button>
+  </div>
+  <ul class="tips">
+    <li>光線充足、避免反光</li>
+    <li>成分字要清楚、拍正、填滿畫面</li>
+    <li>瓶身彎曲時可分兩次拍</li>
+  </ul>
+</section>
+
+<style>
+#crop{margin-top:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+#crop h3{font-size:18px;letter-spacing:.1em}
+#crop .sub{font-size:14px;color:var(--mute);margin:4px 0 12px}
+#cropCv{display:block;width:100%;border-radius:12px;touch-action:none;background:#000}
+</style>
+<section id="crop" class="hide" aria-label="框選成分區域">
+  <h3>框選成分區域</h3>
+  <p class="sub">用手指拖曳，只框住英文 Ingredients 那一段，辨識會準很多</p>
+  <canvas id="cropCv" aria-label="照片，拖曳以框選範圍"></canvas>
+  <div class="row">
+    <button class="ghost" id="rotBtn" type="button">旋轉 90°</button>
+    <button class="ghost" id="allBtn" type="button">全部範圍</button>
+  </div>
+  <p id="cropHint" class="hide" style="margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--warnBg);color:var(--warn);font-size:14px">還沒框選喔！先用手指框住英文成分那一段，準確度會高很多。若要直接辨識整張，再按一次「開始辨識」。</p>
+  <button class="primary" id="ocrGo" type="button">開始辨識</button>
+  <div class="row"><button class="ghost" id="backBtn" type="button">重新選照片</button></div>
+</section>
+
+<style>
+#busy{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center}
+#busy img{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:0 auto 14px}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+#busyMsg{margin:10px 0 0;color:var(--mute);font-size:15px}
+</style>
+<section id="busy" class="hide" aria-live="polite">
+  <img id="preview" alt="你拍的成分照片">
+  <div class="bar"><i id="barFill"></i></div>
+  <p id="busyMsg">準備辨識中…</p>
+</section>
+
+<style>
+#result{margin-top:20px}
+.verdict{border-radius:22px;padding:22px 20px;text-align:center;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.verdict .ico{width:68px;height:68px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:300;color:#fff}
+.verdict h2{font-size:28px;font-weight:400;letter-spacing:.12em}
+.verdict p{margin:8px 0 0;font-size:15px;color:var(--ink)}
+.v-ok{background:var(--okBg);color:var(--ink)}.v-ok .ico{background:var(--ok)}
+.v-warn{background:var(--warnBg);color:var(--warn)}.v-warn .ico{background:var(--warn)}
+.v-bad{background:var(--badBg);color:var(--bad)}.v-bad .ico{background:var(--bad)}
+.v-bad{animation:pop .4s ease,shake .5s .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:32px;font-weight:300;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.s-bad b{color:var(--bad)}.stat.s-warn b{color:var(--warn)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.block h3{font-size:18px;font-weight:400;letter-spacing:.1em;margin-bottom:4px}
+.block .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
+</style>
+<section id="result" class="hide" aria-live="polite">
+  <div id="verdict" class="verdict"></div>
+  <div class="stats">
+    <div class="stat"><b id="nAll">0</b><span>辨識到的成分</span></div>
+    <div class="stat s-bad"><b id="nHit">0</b><span>命中檢測清單</span></div>
+    <div class="stat s-warn"><b id="nUnk">0</b><span>無法辨識處</span></div>
+  </div>
+
+  <style>
+  #promo{margin-top:14px;border-radius:20px;overflow:hidden;background:var(--brand);color:#fff}
+  #promo .tx{padding:20px 18px}
+  #promo h3{font-size:19px;letter-spacing:.06em;line-height:1.45}
+  #promo p{margin:8px 0 14px;font-size:14px}
+  #promo .cta{display:grid;gap:8px}
+  .btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:14px;text-decoration:none;font-size:15px;letter-spacing:.08em;cursor:pointer;border:0;font-family:inherit}
+  .btn.g{background:var(--btn);color:#fff}
+  #promo .btn.g{background:#fff;color:var(--brand)}
+  .btn.o{background:transparent;color:inherit;border:1.5px solid currentColor}
+  </style>
+  <div id="promo" class="hide">
+    <div class="tx">
+      <h3 id="promoH">不想再一瓶一瓶查成分？</h3>
+      <p><span id="promoP">歐萊德從 2008 年的「8 Free」一路升級到「16 Free」，在配方源頭就拒絕甲醛等 16 類高風險物質。</span>花一分鐘做個線上頭皮檢測，了解自己的頭皮狀況，再挑適合的產品。</p>
+      <div class="cta">
+        <a class="btn g js-scalp" href="#">做線上頭皮檢測</a>
+        <button class="btn o" type="button" id="see16">看看 16 Free 是什麼</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+  .check{display:grid;gap:8px}
+  .item{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+  .item>button{width:100%;display:flex;align-items:center;gap:10px;background:transparent;color:var(--ink);text-align:start;padding:10px 12px;border-radius:0}
+  .dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:400;font-size:16px;color:#fff;background:var(--ok)}
+  .item.hit{border-color:var(--bad);background:var(--badBg)}.item.hit .dot{background:var(--bad)}
+  .item.maybe{border-color:var(--warn);background:var(--warnBg)}.item.maybe .dot{background:var(--warn)}
+  .nm{flex:1}.nm b{display:block;font-size:15px;font-weight:400}.nm small{color:var(--mute);font-size:13px}
+  .tag{flex:none;font-size:13px;font-weight:400}
+  .item.hit .tag{color:var(--bad)}.item.maybe .tag{color:var(--warn)}.item .tag{color:var(--mute)}
+  .more{padding:0 14px 12px 52px;font-size:14px;color:var(--mute)}
+  .more q{color:var(--ink);font-family:ui-monospace,Menlo,monospace;quotes:none}
+  .ext{margin-top:12px;font-size:14px;color:var(--mute)}
+  .ext summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:400;text-decoration:underline;text-decoration-color:var(--brand);text-underline-offset:4px}
+  </style>
+  <div class="block" id="checkBlock">
+    <h3>甲醛釋放型防腐劑檢查</h3>
+    <p class="sub">點一下可看說明</p>
+    <div class="check" id="coreList"></div>
+    <details class="ext" id="extBox">
+      <summary>同類成分延伸檢查</summary>
+      <div class="check" id="extList"></div>
+    </details>
+  </div>
+
+  <style>
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere;text-align:start}
+  .chip.on{outline:2px solid var(--brand);outline-offset:1px}
+  .chip.c-bad{background:var(--bad);border-color:var(--bad);color:#fff}
+  .chip.c-maybe{background:var(--warnBg);border-color:var(--warn);color:var(--warn)}
+  .chip.c-pres{border-color:var(--mute)}
+  .chip.c-unk{border:1.5px dashed var(--warn)}
+  .chip sup{color:var(--brand);font-size:11px;margin-left:2px}
+  .unk{color:var(--warn)}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:12px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+  #info{margin-top:12px;padding:14px;border-radius:14px;background:var(--bg);font-size:15px}
+  #info b{display:block;font-size:16px}
+  #info .fn{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;background:var(--okBg);font-size:13px}
+  #info p{margin:6px 0 0;color:var(--mute);font-size:14px}
+  .fix{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .fix input{flex:1 1 180px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:16px inherit;font-family:inherit;background:var(--card);color:var(--ink)}
+  .fix button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--btn);color:#fff}
+  .fix .del{background:transparent;border:1px solid var(--line);color:var(--mute)}
+  .use{display:grid;gap:10px}
+  .use div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+  .use i{display:block;height:10px;border-radius:9px;background:var(--brand)}
+  .use .pf i{background:var(--mute)}.use .ff i{background:var(--bad)}
+  .use small{grid-column:1/-1;color:var(--mute);font-size:13px;margin-top:-6px}
+  </style>
+  <div class="block">
+    <h3>逐項成分</h3>
+    <p class="sub">依包裝順序列出，點一下看用途，也可以直接修正。<sup style="color:var(--brand)">校</sup> 表示照片字跡模糊，已依成分字典校正</p>
+    <div class="chips" id="chips"></div>
+    <div id="info" class="hide" aria-live="polite"></div>
+    <details class="ext" id="otherBox"><summary id="otherSum">其他文字</summary><p class="sub" id="otherText" style="overflow-wrap:anywhere"></p></details>
+    <details class="ext" id="editBox"><summary>結果有錯？手動修改全部成分</summary>
+      <p class="sub" style="margin:4px 0 0">對照包裝，把錯字或〔無法辨識〕改成正確成分，用逗號分隔</p>
+      <textarea id="editText" aria-label="成分文字" style="width:100%;min-height:120px;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink)"></textarea>
+      <button class="primary" id="reGo" type="button">重新檢查</button>
+    </details>
+    <div class="legend"><span><i style="background:var(--bad)"></i>甲醛釋放型</span><span><i style="background:var(--warnBg);border:1px solid var(--warn)"></i>疑似，請核對</span><span><i style="border:1px solid var(--mute)"></i>其他防腐劑</span><span><i style="border:1.5px dashed var(--warn)"></i>無法辨識</span></div>
+  </div>
+
+  <div class="block" id="useBlock">
+    <h3>這些成分在做什麼</h3>
+    <p class="sub">依用途分類</p>
+    <div class="use" id="use"></div>
+  </div>
+
+  <style>
+  #free16 .big{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}
+  #free16 .big b{font-size:44px;font-weight:300;line-height:1;color:var(--bad)}
+  #free16 .big.zero b{color:var(--ok)}
+  .rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px}
+  .card16{flex:none;width:min(62%,230px);scroll-snap-align:start}
+  .card16 img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px}
+  .card16.off img{filter:grayscale(.7);opacity:.55}
+  .card16 span{display:block;margin-top:8px;font-size:13px;line-height:1.5;color:var(--mute)}
+  .card16.hit span{color:var(--ink)}
+  .card16.hit span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:1px}
+  .card16 span em{font-style:normal;color:var(--bad)}
+  .railnav{display:flex;justify-content:flex-end;gap:8px}
+  .railnav button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:18px}
+  #free16 .note{font-size:14px;color:var(--mute);margin:10px 0 12px}
+  #lineCta{margin-top:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);padding:16px}
+  .voucher{display:grid;grid-template-columns:36% minmax(0,1fr);position:relative;border-radius:14px;background:var(--bg);overflow:hidden}
+  .voucher::before,.voucher::after{content:"";position:absolute;left:36%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--card)}
+  .voucher::before{top:-12px}.voucher::after{bottom:-12px}
+  .vl{background:var(--brand);color:#fff;padding:22px 8px;display:grid;place-content:center;text-align:center;gap:8px;border-right:2px dashed rgb(255 255 255/.4)}
+  .vl b{font-size:46px;font-weight:300;line-height:1;letter-spacing:.02em}
+  .vl b small{font-size:20px;vertical-align:22px;margin-right:2px}
+  .vl span{font-size:13px;letter-spacing:.35em;color:#fff;padding-left:.35em}
+  .vr{padding:16px 14px 16px 18px;display:grid;align-content:center;gap:6px}
+  .vr h3{font-size:16px;letter-spacing:.02em;line-height:1.5;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+  .vr p{margin:0;font-size:13px;color:var(--mute)}
+  #lineCta .act{padding-top:14px}
+  #lineCta .btn{width:100%;background:var(--btn);color:#fff}
+  </style>
+  <div class="block" id="free16">
+    <h3>對照歐萊德 16 Free 標準</h3>
+    <p class="sub">歐萊德把 2008 年提出的綠色標準「8 Free」再升級為「16 Free」，在配方中拒絕 16 類高風險物質。這件商品的成分對照結果：</p>
+    <div class="big" id="f16big"><b id="f16n">0</b><span id="f16t">類 16 Free 排除的成分</span></div>
+    <div class="rail" id="rail"></div>
+    <div class="railnav"><button type="button" id="rPrev" aria-label="上一張">‹</button><button type="button" id="rNext" aria-label="下一張">›</button></div>
+    <p class="note">對照是依成分名稱比對，僅供參考；每一類實際涵蓋的成分範圍以歐萊德官方說明為準。</p>
+  </div>
+
+  <div id="lineCta">
+    <div class="voucher">
+      <div class="vl"><b><small>$</small>50</b><span>購物金</span></div>
+      <div class="vr">
+        <h3>完成體驗並提供「回饋」即贈 $50 元購物金</h3>
+        <p>加入 LINE 好友，把檢測結果和你的回饋傳給我們即可領取</p>
+      </div>
+    </div>
+    <div class="act"><a class="btn js-line" href="#">複製結果傳給我們領取購物金</a><p id="copyMsg" class="sub" style="text-align:center;margin:8px 0 0"></p></div>
+  </div>
+
+  <div class="row">
+    <button class="ghost" id="againBtn" type="button">再測一件</button>
+    <button class="ghost" id="recropBtn" type="button">重新框選</button>
+  </div>
+</section>
+
+<style>
+footer{margin-top:28px;font-size:13px;color:var(--mute);line-height:1.7}
+</style>
+<footer>
+  <p>說明：本工具只比對英文 INCI 成分名稱是否出現在上方清單中。「未檢出」不代表商品對每個人都安全，也不能取代醫師或藥師的判斷。拍照辨識可能有誤，重要決定請以包裝原文為準。照片只在你的手機上處理，不會上傳。</p>
+</footer>
+</main>
+
+<script src="tesseract.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ===== 連結設定：拿到網址後填在這裡 ===== */
+const LINKS={
+  line:'https://maac.io/29QGn',   // 加入 LINE 好友・綁定領購物金
+  scalp:'https://shop.oright.com.tw/page/Scalp-Analysis'   // 線上頭皮檢測
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const UNK='〔無法辨識〕';
+const LOWCONF=60;
+
+const T=[
+ {id:'dmdm',core:1,en:'DMDM Hydantoin',zh:'DMDM 乙內醯脲',al:['DMDM Hydantoin','1,3-Dimethylol-5,5-Dimethylhydantoin','Dimethylol Dimethyl Hydantoin'],note:'常見於洗髮精、沐浴乳的防腐劑，會緩慢釋放微量甲醛。'},
+ {id:'imid',core:1,en:'Imidazolidinyl Urea',zh:'咪唑烷基脲',al:['Imidazolidinyl Urea'],note:'乳液、面霜常見的防腐劑，會釋放甲醛。'},
+ {id:'diaz',core:1,en:'Diazolidinyl Urea',zh:'重氮咪唑烷基脲',al:['Diazolidinyl Urea'],note:'與咪唑烷基脲同類，釋放甲醛的量相對較高。'},
+ {id:'q15',core:1,en:'Quaternium-15',zh:'季銨鹽-15',al:['Quaternium-15','Quaternium 15','Methenamine 3-Chloroallylochloride'],note:'甲醛釋放型防腐劑。注意：Quaternium-18 等其他編號不是同一種成分。'},
+ {id:'bronopol',core:1,en:'Bronopol',zh:'2-溴-2-硝基丙烷-1,3-二醇',al:['Bronopol','2-Bromo-2-Nitropropane-1,3-Diol'],note:'可分解釋放甲醛的防腐劑。'},
+ {id:'bronidox',core:1,en:'5-Bromo-5-Nitro-1,3-Dioxane',zh:'5-溴-5-硝基-1,3-二噁烷',al:['5-Bromo-5-Nitro-1,3-Dioxane','Bronidox'],note:'與 Bronopol 結構相近的防腐劑，可釋放甲醛。'},
+ {id:'shmg',core:1,en:'Sodium Hydroxymethylglycinate',zh:'羥甲基甘胺酸鈉',al:['Sodium Hydroxymethylglycinate'],note:'標榜溫和的商品也會使用，但仍屬甲醛釋放型。'},
+ {id:'bhf',core:1,en:'Benzylhemiformal',zh:'苄基半縮甲醛',al:['Benzylhemiformal','Benzyl Hemiformal','Benzyloxymethanol'],note:'甲醛釋放型防腐劑，多見於沖洗型產品。'},
+ {id:'meth',core:1,en:'Methenamine / Hexamethylenetetramine',zh:'烏洛托品／六亞甲基四胺',al:['Methenamine','Hexamethylenetetramine','Hexamine'],note:'在酸性環境下會分解出甲醛。'},
+ {id:'form',core:0,en:'Formaldehyde / Formalin / Methylene Glycol',zh:'甲醛（本身）',al:['Formaldehyde','Formalin','Methylene Glycol'],note:'直接含有甲醛。若出現在「不含甲醛」等宣傳字樣中，請自行對照。'},
+ {id:'para',core:0,en:'Paraformaldehyde',zh:'多聚甲醛',al:['Paraformaldehyde'],note:'甲醛的聚合物，會釋放甲醛。'},
+ {id:'mdm',core:0,en:'MDM Hydantoin',zh:'MDM 乙內醯脲',al:['MDM Hydantoin'],note:'與 DMDM Hydantoin 同系列，會釋放甲醛。'},
+ {id:'tris',core:0,en:'Tris(Hydroxymethyl)Nitromethane',zh:'三羥甲基硝基甲烷',al:['Tris(Hydroxymethyl)Nitromethane','Tris Nitro'],note:'甲醛釋放型殺菌防腐成分。'},
+ {id:'pmu',core:0,en:'Polyoxymethylene Urea',zh:'聚甲醛脲',al:['Polyoxymethylene Urea'],note:'甲醛與尿素的聚合物，會釋放甲醛。'}
+];
+const norm=s=>s.toUpperCase().replace(/[，,;；•·]/g,'|').replace(/[^A-Z0-9|]/g,'');
+T.forEach(t=>t.pat=t.al.map(norm));
+
+function approx(p,s){
+  const m=p.length;let D=Array.from({length:m+1},(_,i)=>i),best=m+1,end=-1;
+  for(let j=0;j<s.length;j++){
+    const c=s[j],N=[0];
+    for(let i=1;i<=m;i++)N[i]=Math.min(D[i-1]+(p[i-1]===c?0:1),D[i]+1,N[i-1]+1);
+    D=N;if(D[m]<best){best=D[m];end=j}
+  }
+  return{dist:best,start:end-m+1,end:end+1};
+}
+
+function match(text){
+  const s=norm(text),found=[];
+  T.forEach(t=>t.pat.forEach((p,k)=>{
+    let i=s.indexOf(p);
+    while(i>=0){found.push({t,lvl:'hit',start:i,end:i+p.length,len:p.length,alias:t.al[k]});i=s.indexOf(p,i+1)}
+    if(p.length>=14){
+      const r=approx(p,s),tol=Math.max(1,Math.floor(p.length*0.12));
+      if(r.dist>0&&r.dist<=tol)found.push({t,lvl:'maybe',start:r.start,end:r.end,len:p.length,alias:t.al[k],seen:s.slice(Math.max(0,r.start),r.end)});
+    }
+  }));
+  found.sort((a,b)=>(a.lvl===b.lvl?0:a.lvl==='hit'?-1:1)||b.len-a.len);
+  const kept=[];
+  for(const f of found){
+    if(kept.some(k=>k.t!==f.t&&f.start<k.end&&f.end>k.start))continue;
+    if(kept.some(k=>k.t===f.t&&(k.lvl==='hit'||f.lvl==='maybe')))continue;
+    kept.push(f);
+  }
+  const res={};
+  kept.forEach(f=>{if(!res[f.t.id]||res[f.t.id].lvl==='maybe')res[f.t.id]=f});
+  return res;
+}
+
+const DICT=`Aqua|水|v
+Water|水|v
+Glycerin|甘油|h
+Molasses|糖蜜|h
+Sodium Lactate|乳酸鈉|h
+Caprylyl/Capryl Glucoside|辛基/癸基葡糖苷|s
+Butylene Glycol|丁二醇|h
+Propylene Glycol|丙二醇|h
+Pentylene Glycol|戊二醇|h
+Dipropylene Glycol|二丙二醇|h
+Propanediol|丙二醇（1,3-丙二醇）|h
+Hexylene Glycol|己二醇|v
+Glycereth-26|甘油聚醚-26|h
+Sorbitol|山梨糖醇|h
+Sodium Hyaluronate|玻尿酸鈉|h
+Hyaluronic Acid|玻尿酸|h
+Sodium PCA|吡咯烷酮羧酸鈉|h
+Urea|尿素|h
+Betaine|甜菜鹼|h
+Trehalose|海藻糖|h
+Panthenol|泛醇（維生素原 B5）|h
+Allantoin|尿囊素|m
+Bisabolol|紅沒藥醇|m
+Niacinamide|菸鹼醯胺|m
+Ceramide NP|神經醯胺 NP|m
+Tocopherol|生育酚（維生素 E）|x
+Tocopheryl Acetate|生育酚醋酸酯|x
+Ascorbic Acid|抗壞血酸（維生素 C）|x
+Retinol|視黃醇（A 醇）|m
+Adenosine|腺苷|m
+Caffeine|咖啡因|m
+Salicylic Acid|水楊酸|m
+Zinc Pyrithione|吡硫鎓鋅|m
+Piroctone Olamine|吡羅克酮乙醇胺鹽|m
+Climbazole|甘寶素|m
+Menthol|薄荷醇|l
+L-Menthol|L-薄荷醇|l
+Menthyl Lactate|乳酸薄荷酯|l
+Camphor|樟腦|l
+Sodium Laureth Sulfate|月桂醇聚醚硫酸酯鈉|s
+Sodium Lauryl Sulfate|月桂醇硫酸酯鈉|s
+Ammonium Laureth Sulfate|月桂醇聚醚硫酸酯銨|s
+Ammonium Lauryl Sulfate|月桂醇硫酸酯銨|s
+Sodium Coco-Sulfate|椰油醇硫酸酯鈉|s
+Sodium C14-16 Olefin Sulfonate|C14-16 烯烴磺酸鈉|s
+Sodium Lauroyl Sarcosinate|月桂醯肌胺酸鈉|s
+Sodium Lauroyl Methyl Isethionate|月桂醯甲基羥乙磺酸鈉|s
+Sodium Cocoyl Isethionate|椰油醯羥乙磺酸鈉|s
+Sodium Methyl Cocoyl Taurate|甲基椰油醯基牛磺酸鈉|s
+Sodium Cocoyl Glutamate|椰油醯穀胺酸鈉|s
+Sodium Cocoyl Glycinate|椰油醯甘胺酸鈉|s
+Sodium Lauroamphoacetate|月桂醯兩性基乙酸鈉|s
+Disodium Laureth Sulfosuccinate|月桂醇聚醚磺基琥珀酸酯二鈉|s
+Cocamidopropyl Betaine|椰油醯胺丙基甜菜鹼|s
+Lauramidopropyl Betaine|月桂醯胺丙基甜菜鹼|s
+Coco-Betaine|椰油基甜菜鹼|s
+Cocamidopropyl Hydroxysultaine|椰油醯胺丙基羥基磺基甜菜鹼|s
+Lauryl Glucoside|月桂基葡糖苷|s
+Coco-Glucoside|椰油基葡糖苷|s
+Decyl Glucoside|癸基葡糖苷|s
+Cocamide MEA|椰油醯胺 MEA|t
+Cocamide DEA|椰油醯胺 DEA|t
+Cocamide MIPA|椰油醯胺 MIPA|t
+Lauramide DEA|月桂醯胺 DEA|t
+Laureth-3|月桂醇聚醚-3|e
+Laureth-4|月桂醇聚醚-4|e
+Laureth-7|月桂醇聚醚-7|e
+Glycol Distearate|乙二醇二硬脂酸酯|t
+Glycol Stearate|乙二醇硬脂酸酯|t
+Sodium Chloride|氯化鈉（食鹽）|t
+Xanthan Gum|三仙膠|t
+Carbomer|卡波姆|t
+Hydroxyethylcellulose|羥乙基纖維素|t
+Hydroxypropyl Methylcellulose|羥丙基甲基纖維素|t
+Acrylates Copolymer|丙烯酸酯共聚物|t
+Acrylates/C10-30 Alkyl Acrylate Crosspolymer|丙烯酸酯/C10-30 烷基丙烯酸酯交聯聚合物|t
+PEG-150 Distearate|PEG-150 二硬脂酸酯|t
+PEG-120 Methyl Glucose Dioleate|PEG-120 甲基葡糖二油酸酯|t
+Cellulose Gum|纖維素膠|t
+Guar Hydroxypropyltrimonium Chloride|瓜爾膠羥丙基三甲基氯化銨|c
+Hydroxypropyl Guar Hydroxypropyltrimonium Chloride|羥丙基瓜爾膠羥丙基三甲基氯化銨|c
+Polyquaternium-7|聚季銨鹽-7|c
+Polyquaternium-10|聚季銨鹽-10|c
+Polyquaternium-11|聚季銨鹽-11|c
+Polyquaternium-39|聚季銨鹽-39|c
+Behentrimonium Chloride|山崳基三甲基氯化銨|c
+Cetrimonium Chloride|西曲氯銨|c
+Steartrimonium Chloride|硬脂基三甲基氯化銨|c
+Behentrimonium Methosulfate|山崳基三甲基硫酸甲酯銨|c
+Quaternium-18|季銨鹽-18|c
+Quaternium-80|季銨鹽-80|c
+Stearamidopropyl Dimethylamine|硬脂醯胺丙基二甲胺|c
+Amodimethicone|胺端聚二甲基矽氧烷|c
+Dimethicone|聚二甲基矽氧烷（矽靈）|c
+Dimethiconol|聚二甲基矽氧烷醇|c
+Cyclopentasiloxane|環五聚二甲基矽氧烷|c
+Cyclomethicone|環聚二甲基矽氧烷|c
+PEG-12 Dimethicone|PEG-12 聚二甲基矽氧烷|c
+Cetearyl Alcohol|鯨蠟硬脂醇|e
+Cetyl Alcohol|鯨蠟醇|e
+Stearyl Alcohol|硬脂醇|e
+Behenyl Alcohol|山崳醇|e
+Glyceryl Stearate|甘油硬脂酸酯|e
+Glyceryl Stearate SE|甘油硬脂酸酯 SE|e
+PEG-100 Stearate|PEG-100 硬脂酸酯|e
+Ceteareth-20|鯨蠟硬脂醇聚醚-20|e
+Steareth-21|硬脂醇聚醚-21|e
+Polysorbate 20|聚山梨醇酯-20|e
+Polysorbate 60|聚山梨醇酯-60|e
+Polysorbate 80|聚山梨醇酯-80|e
+PEG-40 Hydrogenated Castor Oil|PEG-40 氫化蓖麻油|e
+PEG-60 Hydrogenated Castor Oil|PEG-60 氫化蓖麻油|e
+PEG-7 Glyceryl Cocoate|PEG-7 甘油椰油酸酯|e
+PEG-75 Lanolin|PEG-75 羊毛脂|e
+PPG-26-Buteth-26|PPG-26-丁醇聚醚-26|e
+Sorbitan Oleate|山梨醇酐油酸酯|e
+Lecithin|卵磷脂|e
+Caprylic/Capric Triglyceride|辛酸/癸酸三酸甘油酯|o
+Isopropyl Myristate|肉豆蔻酸異丙酯|o
+Isopropyl Palmitate|棕櫚酸異丙酯|o
+Ethylhexyl Palmitate|棕櫚酸乙基己酯|o
+Isononyl Isononanoate|異壬酸異壬酯|o
+Squalane|角鯊烷|o
+Mineral Oil|礦物油|o
+Paraffinum Liquidum|液態石蠟|o
+Petrolatum|凡士林|o
+Lanolin|羊毛脂|o
+Butyrospermum Parkii Butter|乳油木果脂|o
+Shea Butter|乳油木果脂|o
+Simmondsia Chinensis Seed Oil|荷荷芭油|o
+Argania Spinosa Kernel Oil|摩洛哥堅果油|o
+Olea Europaea Fruit Oil|橄欖油|o
+Cocos Nucifera Oil|椰子油|o
+Helianthus Annuus Seed Oil|葵花籽油|o
+Prunus Amygdalus Dulcis Oil|甜杏仁油|o
+Stearic Acid|硬脂酸|e
+Palmitic Acid|棕櫚酸|e
+Myristic Acid|肉豆蔻酸|s
+Lauric Acid|月桂酸|s
+Beeswax|蜂蠟|o
+Hydrolyzed Keratin|水解角蛋白|m
+Hydrolyzed Wheat Protein|水解小麥蛋白|m
+Hydrolyzed Collagen|水解膠原蛋白|m
+Hydrolyzed Silk|水解蠶絲|m
+Arginine|精胺酸|m
+Citric Acid|檸檬酸|a
+Lactic Acid|乳酸|a
+Sodium Citrate|檸檬酸鈉|a
+Sodium Hydroxide|氫氧化鈉|a
+Potassium Hydroxide|氫氧化鉀|a
+Triethanolamine|三乙醇胺|a
+Aminomethyl Propanol|胺甲基丙醇|a
+Disodium EDTA|EDTA 二鈉|k
+Tetrasodium EDTA|EDTA 四鈉|k
+Tetrasodium Glutamate Diacetate|谷氨酸二乙酸四鈉|k
+Sodium Phytate|植酸鈉|k
+Etidronic Acid|依替膦酸|k
+Phenoxyethanol|苯氧乙醇|p
+Sodium Benzoate|苯甲酸鈉|p
+Potassium Sorbate|山梨酸鉀|p
+Benzoic Acid|苯甲酸|p
+Sorbic Acid|山梨酸|p
+Dehydroacetic Acid|去氫乙酸|p
+Sodium Dehydroacetate|去氫乙酸鈉|p
+Benzyl Alcohol|苯甲醇|p
+Ethylhexylglycerin|乙基己基甘油|p
+Caprylyl Glycol|辛甘醇|p
+1,2-Hexanediol|1,2-己二醇|p
+Chlorphenesin|氯苯甘醚|p
+Methylparaben|對羥基苯甲酸甲酯|p
+Ethylparaben|對羥基苯甲酸乙酯|p
+Propylparaben|對羥基苯甲酸丙酯|p
+Butylparaben|對羥基苯甲酸丁酯|p
+Iodopropynyl Butylcarbamate|碘丙炔醇丁基氨甲酸酯（IPBC）|p
+Methylchloroisothiazolinone|甲基氯異噻唑啉酮（MCI）|p
+Methylisothiazolinone|甲基異噻唑啉酮（MIT）|p
+Benzisothiazolinone|苯并異噻唑啉酮|p
+Chloroxylenol|氯二甲酚|p
+Triclosan|三氯沙|p
+DMDM Hydantoin|DMDM 乙內醯脲|F
+Imidazolidinyl Urea|咪唑烷基脲|F
+Diazolidinyl Urea|重氮咪唑烷基脲|F
+Quaternium-15|季銨鹽-15|F
+Bronopol|布羅波爾|F
+2-Bromo-2-Nitropropane-1,3-Diol|2-溴-2-硝基丙烷-1,3-二醇|F
+5-Bromo-5-Nitro-1,3-Dioxane|5-溴-5-硝基-1,3-二噁烷|F
+Sodium Hydroxymethylglycinate|羥甲基甘胺酸鈉|F
+Benzylhemiformal|苄基半縮甲醛|F
+Methenamine|烏洛托品|F
+Hexamethylenetetramine|六亞甲基四胺|F
+Parfum|香精|f
+Fragrance|香精|f
+Perfume|香精|f
+Linalool|芳樟醇|f
+Limonene|檸檬烯|f
+Citronellol|香茅醇|f
+Geraniol|香葉醇|f
+Citral|檸檬醛|f
+Coumarin|香豆素|f
+Eugenol|丁香酚|f
+Hexyl Cinnamal|己基肉桂醛|f
+Benzyl Salicylate|水楊酸苄酯|f
+Benzyl Benzoate|苯甲酸苄酯|f
+Alpha-Isomethyl Ionone|α-異甲基紫羅蘭酮|f
+Butylphenyl Methylpropional|丁苯基甲基丙醛|f
+Melaleuca Alternifolia Leaf Oil|茶樹精油|b
+Tea Tree Oil|茶樹精油|b
+Mentha Piperita Oil|歐薄荷油|b
+Lavandula Angustifolia Oil|薰衣草油|b
+Rosmarinus Officinalis Leaf Extract|迷迭香葉萃取|b
+Aloe Barbadensis Leaf Juice|蘆薈葉汁|b
+Camellia Sinensis Leaf Extract|茶葉萃取|b
+Chamomilla Recutita Flower Extract|母菊花萃取|b
+Centella Asiatica Extract|積雪草萃取|b
+Panax Ginseng Root Extract|人參根萃取|b
+Polygonum Multiflorum Root Extract|何首烏根萃取|b
+Zingiber Officinale Root Extract|薑根萃取|b
+Titanium Dioxide|二氧化鈦|u
+Zinc Oxide|氧化鋅|u
+Ethylhexyl Methoxycinnamate|甲氧基肉桂酸乙基己酯|u
+Octocrylene|奧克立林|u
+Butyl Methoxydibenzoylmethane|阿伏苯宗|u
+Mica|雲母|n
+Silica|二氧化矽|n
+Talc|滑石粉|n
+Kaolin|高嶺土|n
+Alcohol|乙醇|v
+Alcohol Denat.|變性乙醇|v
+Isopropyl Alcohol|異丙醇|v`.split('\n').map(l=>{const[n,z,f]=l.split('|');return{n,z,f}});
+const FN={v:'溶劑・基底',h:'保濕',m:'修護・調理',x:'抗氧化',l:'清涼感',s:'清潔（界面活性劑）',t:'增稠・起泡穩定',e:'乳化・質地',c:'柔順・抗靜電',o:'潤膚油脂',a:'酸鹼調節',k:'螯合劑（穩定配方）',p:'防腐劑',F:'甲醛釋放型防腐劑',f:'香料',b:'植物成分',u:'防曬',n:'粉體',d:'色素',q:'其他'};
+const FNOTE={p:'非甲醛釋放型的防腐劑，用來防止產品變質。',F:'會緩慢釋放微量甲醛，對甲醛敏感的人應避免。',f:'香料成分，少數人可能過敏。',s:'負責起泡、帶走油污。'};
+const nn=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+DICT.forEach(d=>{d.k=nn(d.n);d.dg=d.k.replace(/\D/g,'')});
+const DMAP=new Map(DICT.map(d=>[d.k,d]));
+function lev(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];let m=i;
+    for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j-1]+(a[i-1]===b[j-1]?0:1),p[j]+1,c[j-1]+1);if(c[j]<m)m=c[j]}
+    if(m>max)return max+1;p=c}
+  return p[b.length];
+}
+function rule(s){
+  const u=s.toUpperCase();if(s.trim().split(/\s+/).length>3)return null;
+  if(/EXTRACT$|LEAF JUICE$|FLOWER WATER$/.test(u))return{n:s,z:'植物萃取',f:'b'};
+  if(/^CI\s?\d{5}/.test(u))return{n:s,z:'色素',f:'d'};
+  if(/^POLYQUATERNIUM-?\d+/.test(u))return{n:s,z:'聚季銨鹽',f:'c'};
+  if(/^PEG-?\d+/.test(u))return{n:s,z:'聚乙二醇衍生物',f:'e'};
+  if(/(SEED|KERNEL|FRUIT|NUT) OIL$|BUTTER$/.test(u))return{n:s,z:'植物油脂',f:'o'};
+  if(/^HYDROLYZED /.test(u))return{n:s,z:'水解蛋白類',f:'m'};
+  return null;
+}
+function lookup(s){
+  const r0=lookup1(s);if(r0)return r0;
+  const w=s.trim().split(/\s+/);
+  for(let a=0;a<=Math.min(2,w.length-1);a++)for(let b=w.length;b>=Math.max(a+1,w.length-2);b--){if(a===0&&b===w.length)continue;const r=lookup1(w.slice(a,b).join(' '));if(r&&r.d.f&&nn(w.slice(a,b).join('')).length>=4)return{d:r.d,fix:true}}
+  return null;
+}
+function lookup1(s){
+  const k=nn(s);if(k.length<3)return null;
+  if(DMAP.has(k))return{d:DMAP.get(k),fix:false};
+  const tol=k.length>=10?Math.floor(k.length*.25):k.length>=4?1:0;
+  if(tol){
+    const dg=k.replace(/\D/g,'');let best=null,bd=tol+1,tie=false;
+    const sw=s.trim().split(/\s+/).map(nn).filter(Boolean);
+    for(const d of DICT){if(d.dg&&d.dg!==dg)continue;if(k.length<6&&d.k[0]!==k[0])continue;
+      const dw=d.n.split(/\s+/).map(nn);if(dw.length!==sw.length)continue;
+      if(dw.some((w,i)=>lev(sw[i],w,w.length<=3?0:Math.max(1,Math.floor(w.length*.34)))>(w.length<=3?0:Math.max(1,Math.floor(w.length*.34)))))continue;
+      const x=lev(k,d.k,tol);if(x<bd){bd=x;best=d;tie=false}else if(x===bd&&best&&best.z!==d.z)tie=true}
+    if(best&&bd<=tol&&!tie)return{d:best,fix:true};
+  }
+  const r=rule(s.replace(/⟦|⟧/g,''));return r?{d:r,fix:false}:null;
+}
+
+const TOK=new Set();DICT.forEach(d=>d.n.toUpperCase().split(/[\s\/-]+/).forEach(w=>{w=w.replace(/[^A-Z]/g,'');if(w.length>=4)TOK.add(w)}));['INGREDIENTS','AQUA','EXTRACT','OIL','WATER'].forEach(w=>TOK.add(w));
+const TOKA=[...TOK];
+function tokHit(w){w=w.toUpperCase().replace(/[^A-Z]/g,'');if(w.length<3)return false;if(TOK.has(w))return true;if(w.length<5)return false;return TOKA.some(t=>Math.abs(t.length-w.length)<=1&&lev(w,t,1)<=1)}
+function segWords(seg){
+  const ws=seg.split(/\s+/).filter(Boolean),out=[];let i=0,cov=0,tot=0;
+  while(i<ws.length){
+    let f=null;
+    for(let n=Math.min(6,ws.length-i);n>=1;n--){
+      const c=ws.slice(i,i+n).join(' '),L=lookup1(plain(c));
+      if(L&&L.d.f&&(n>1?!!L.d.k:nn(plain(c)).length>=4)){f={c,n};break}
+    }
+    if(f){out.push(f.c);cov+=f.n;tot+=f.n;i+=f.n}
+    else{const w=ws[i];if(!/^⟦[^⟧]*⟧[,;.]?$/.test(w))tot++;if(out.length&&out[out.length-1].u)out[out.length-1].c+=' '+w;else out.push({u:1,c:w});i++}
+  }
+  return{parts:out.map(o=>typeof o==='string'?o:o.c),cov:cov/Math.max(1,tot)};
+}
+const F16=[
+ ['01','甲醛',/FORMALDEHYDE|FORMALIN|METHYLENE GLYCOL/,1],
+ ['02','麩質',/WHEAT|TRITICUM|HORDEUM|SECALE|GLUTEN/],
+ ['03','環氧乙烷衍生物',/^PEG-|^PPG-\d+-BUTETH|ETH-\d|LAURETH|CETEARETH|STEARETH|PARETH|OLETH|POLYSORBATE|NONOXYNOL/],
+ ['04','危害珊瑚防曬劑',/OXYBENZONE|BENZOPHENONE-3|OCTINOXATE|ETHYLHEXYL METHOXYCINNAMATE/],
+ ['05','塑化劑',/PHTHALATE/],
+ ['06','硫酸鹽類界面活性劑',/LAURYL SULFATE|LAURETH SULFATE/],
+ ['07','MI／MCI／三氯沙等防腐劑',/METHYLISOTHIAZOLINONE|METHYLCHLOROISOTHIAZOLINONE|TRICLOSAN|TRICLOCARBAN/],
+ ['08','環境荷爾蒙（壬基酚）',/NONOXYNOL|NONYLPHENOL/],
+ ['09','乙醛酸',/GLYOXYLIC/],
+ ['10','對苯二胺衍生物',/PHENYLENEDIAMINE|TOLUENE-2,5-DIAMINE/],
+ ['11','人工色素',/^CI ?\d{5}|^(FD&C |D&C )?(RED|YELLOW|BLUE|GREEN|VIOLET|ORANGE) (NO\. ?)?\d/],
+ ['12','塑膠微粒・珠光劑',/GLYCOL DISTEARATE|GLYCOL STEARATE|^POLYETHYLENE$|^NYLON-|POLYMETHYL METHACRYLATE/],
+ ['13','EDTA',/EDTA/],
+ ['14','動物來源成分',/LANOLIN|BEESWAX|CERA ALBA|HONEY|^MEL$|SILK|COLLAGEN|KERATIN|CARMINE|LACTIS|ELASTIN|PROPOLIS|ROYAL JELLY/],
+ ['15','DEA 衍生物增稠劑',/\bDEA\b|DIETHANOLAMINE/],
+ ['16','高風險抗屑劑',/COAL TAR|ZINC PYRITHIONE/]
+];
+function splitIng(text){
+  let t=text.replace(/-\s*\n\s*(?=\d)/g,'-').replace(/([A-Za-z])[-~]\s*\n\s*(?=[a-z])/g,'$1').replace(/\s*\n\s*/g,' ');
+  const m=t.match(/ingredients?\s*[:：]?/i);
+  if(m)t=t.slice(m.index+m[0].length);
+  return t.split(/(?<!\d),|,(?!\d)|[，;；•·]/).map(x=>{x=x.trim().replace(/[.。]+$/,'');const c=x.lastIndexOf(':');return(c>=0?x.slice(c+1):x).trim()}).filter(x=>/[A-Za-z]{2}/.test(x)||x.includes('⟦'));
+}
+const plain=s=>s.replace(/⟦|⟧/g,'');
+const shown=s=>s.replace(/⟦[^⟧]*⟧/g,UNK).replace(/(〔無法辨識〕\s*)+/g,UNK+' ').trim();
+const isSentence=s=>plain(s).split(/\s+/).length>7||/[a-z]{2}\.\s+[A-Z]/.test(s);
+let poor=false,items=[];
+
+function analyze(text,alt,stay){
+  let segs=[],other=[];
+  splitIng(text).filter(s=>plain(s).replace(/[^A-Za-z]/g,'').length>=2||s.includes('⟦')).forEach(s=>{
+    if(s.split(/\s+/).length>=3&&!lookup1(plain(s))){const r=segWords(s);if(r.cov>=.3){segs.push(...r.parts);return}}
+    if(isSentence(s))other.push(plain(s));else segs.push(s);
+  });
+  items=segs.map(s=>{
+    const L=lookup(plain(s)),low=s.includes('⟦');
+    if(L)return{raw:plain(s),d:L.d,fix:L.fix||low,known:!!L.d.f};
+    if(low)return{raw:plain(s),show:shown(s),unk:true};
+    return{raw:plain(s),show:plain(s)};
+  });
+  const junk=it=>!it.d&&(it.unk||!/[A-Za-z]{3}/.test(it.raw));
+  while(items.length&&junk(items[0]))other.unshift(items.shift().raw);
+  while(items.length&&junk(items[items.length-1]))other.push(items.pop().raw);
+
+  const hits=match(plain(text));
+  if(alt){const h2=match(plain(alt));for(const id in h2)if(!hits[id]||(hits[id].lvl==='maybe'&&h2[id].lvl==='hit'))hits[id]=h2[id]}
+  items.forEach(it=>{if(it.d&&it.d.f==='F'){const t=T.find(t=>t.al.some(a=>nn(a)===it.d.k));if(t&&!hits[t.id])hits[t.id]={t,lvl:it.fix?'maybe':'hit',alias:it.d.n,seen:it.raw}}});
+  const ings=items.map(it=>it.d?it.d.n:it.show);
+  const nUnk=items.filter(it=>it.unk).length;
+  const coreHits=T.filter(t=>hits[t.id]?.lvl==='hit');
+  const maybes=T.filter(t=>hits[t.id]?.lvl==='maybe');
+  $('nAll').textContent=items.length;
+  $('nHit').textContent=coreHits.length;
+  $('nUnk').textContent=nUnk;
+
+  let cls,ico,title,msg;
+  if(coreHits.length){cls='v-bad';ico='!';title='有疑慮';msg=`發現 ${coreHits.length} 項甲醛釋放型或同類成分。對甲醛敏感或容易過敏的人，建議先諮詢醫師或改選其他商品。`}
+  else if(poor&&!items.some(i=>i.d)){cls='v-warn';ico='?';title='照片不夠清楚';msg='大部分文字無法辨識，結果不可靠。請按「重新框選」只框住成分那一段，或靠近、避開反光再拍一次。'}
+  else if(maybes.length||nUnk){cls='v-warn';ico='?';title='需要再確認';msg=maybes.length?`有 ${maybes.length} 項成分與清單很像，可能是拍照辨識誤差，請對照包裝確認。`:`沒有檢出清單成分，但有 ${nUnk} 項看不清楚，請點虛線框的成分修正後重新檢查。`}
+  else if(!items.length){cls='v-warn';ico='?';title='沒有讀到成分';msg='照片中沒有辨識到英文成分，請框住成分那一段、靠近一點、避免反光再拍一次。'}
+  else if(items.length<4){cls='v-warn';ico='?';title='需要再確認';msg=`只辨識到 ${items.length} 項成分，可能沒拍到或沒框到完整成分表，請按「重新框選」再試一次。`}
+  else{cls='v-ok';ico='✓';title='安全・未檢出';msg=`${items.length} 項成分中，沒有發現清單上的甲醛釋放型防腐劑。`}
+  $('verdict').className='verdict '+cls;
+  $('verdict').innerHTML=`<div class="ico" aria-hidden="true">${ico}</div><h2>${title}</h2><p>${esc(msg)}</p>`;
+
+  const row=t=>{
+    const h=hits[t.id],c=h?(h.lvl==='hit'?'hit':'maybe'):'',d=h?(h.lvl==='hit'?'!':'?'):'✓',tag=h?(h.lvl==='hit'?'含有':'疑似'):'未檢出';
+    const det=h?(h.lvl==='hit'?`在成分中找到：<q>${esc(h.alias)}</q>。`:`照片文字 <q>${esc(h.seen)}</q> 與 <q>${esc(h.alias)}</q> 很像，請對照包裝。`):'';
+    return `<div class="item ${c}"><button type="button" aria-expanded="false"><span class="dot" aria-hidden="true">${d}</span><span class="nm"><b>${esc(t.en)}</b><small>${esc(t.zh)}</small></span><span class="tag">${tag}</span></button><div class="more hide">${det}${esc(t.note)}</div></div>`;
+  };
+  $('coreList').innerHTML=T.filter(t=>t.core).map(row).join('');
+  $('extList').innerHTML=T.filter(t=>!t.core).map(row).join('');
+  $('extBox').open=T.some(t=>!t.core&&hits[t.id]);
+  const hideAll=poor&&!items.some(i=>i.d)&&!coreHits.length;
+  $('checkBlock').classList.toggle('hide',hideAll&&!maybes.length);
+
+  $('chips').innerHTML=items.map((it,i)=>{
+    let c='';
+    if(it.d&&it.d.f==='F')c=it.fix?'c-maybe':'c-bad';else if(it.d&&it.d.f==='p')c='c-pres';else if(it.unk)c='c-unk';
+    const label=it.d?esc(it.d.n)+(it.fix?'<sup>校</sup>':''):esc(it.show).replaceAll(UNK,`<span class="unk">${UNK}</span>`);
+    return `<button type="button" class="chip ${c}" data-i="${i}">${label}</button>`;
+  }).join('')||'<span class="sub">（沒有讀到成分）</span>';
+  $('info').classList.add('hide');
+  $('chips').closest('.block').classList.toggle('hide',hideAll);
+  $('otherBox').classList.toggle('hide',!other.length);
+  $('otherSum').textContent=`其他文字 ${other.length} 段（看起來不是成分，未列入計算）`;
+  $('otherText').textContent=other.join(' ／ ');
+  $('recropBtn').classList.toggle('hide',!srcImg);
+
+  const g={};items.forEach(it=>{const f=it.d?it.d.f:(it.unk?'z':'q');(g[f]=g[f]||[]).push(it.d?it.d.n:it.show)});
+  const order=Object.keys(g).filter(f=>f!=='z').sort((a,b)=>g[b].length-g[a].length);
+  const mx=Math.max(1,...order.map(f=>g[f].length));
+  $('use').innerHTML=order.map(f=>`<div class="${f==='p'?'pf':f==='F'?'ff':''}"><span>${esc(FN[f]||'其他')}</span><i style="width:${g[f].length/mx*100}%"></i><b>${g[f].length}</b><small>${esc(g[f].join('、'))}${f==='q'?'（字典中沒有這項的說明）':''}</small></div>`).join('')+(g.z?`<div><span>無法辨識</span><i style="width:${g.z.length/mx*100}%;background:var(--warn)"></i><b>${g.z.length}</b></div>`:'');
+  $('useBlock').classList.toggle('hide',hideAll||!items.length);
+
+  $('editText').value=ings.join(', ');
+  $('editBox').open=nUnk>0;
+  const f16=F16.map(([n,z,re,form])=>{const m=items.filter(it=>{const s=(it.d?it.d.n:it.show||'').toUpperCase();return re.test(s)||(form&&it.d&&it.d.f==='F')}).map(it=>it.d?it.d.n:it.show);if(form)coreHits.concat(maybes).forEach(t=>{if(!m.length)m.push(t.en)});return{n,z,m}});
+  const fh=f16.filter(x=>x.m.length);
+  $('f16n').textContent=fh.length;
+  $('f16big').classList.toggle('zero',!fh.length);
+  $('f16t').textContent=fh.length?'類 16 Free 排除的成分':'類，沒有發現 16 Free 排除的成分';
+  $('rail').innerHTML=[...fh,...f16.filter(x=>!x.m.length)].map(x=>`<div class="card16 ${x.m.length?'hit':'off'}"><img src="16free-${x.n}.jpg" alt="${esc(x.z)}" loading="lazy"><span>${x.m.length?'你的商品含有<br><em>'+esc(x.m.slice(0,3).join('、'))+(x.m.length>3?` 等 ${x.m.length} 項`:'')+'</em>':'未發現'}</span></div>`).join('');
+  $('rail').scrollLeft=0;
+  $('free16').classList.toggle('hide',hideAll||!items.length);
+  const fz=coreHits.length||maybes.length;
+  $('promoH').textContent=fz?'不想再一瓶一瓶查成分？':'想找更安心的洗護選擇？';
+  $('promoP').textContent=fz?'歐萊德從 2008 年的「8 Free」一路升級到「16 Free」，在配方源頭就拒絕甲醛等 16 類高風險物質。':'歐萊德從 2008 年的「8 Free」一路升級到「16 Free」，在配方源頭就拒絕 16 類高風險物質。';
+  $('promo').classList.toggle('hide',hideAll||items.length<4);
+  window._summary=`【成分檢測結果】${title}\n辨識到 ${items.length} 項成分，命中 ${coreHits.length} 項，無法辨識 ${nUnk} 項\n`+
+    (coreHits.length?'含有：'+coreHits.map(t=>t.en).join('、')+'\n':'')+
+    (maybes.length?'疑似：'+maybes.map(t=>t.en).join('、')+'\n':'')+
+    '成分：'+ings.join(', ');
+
+  $('busy').classList.add('hide');
+  $('result').classList.remove('hide');
+  if(!stay)$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function reItems(mut){
+  const arr=items.map(it=>it.d?it.d.n:(it.unk?'⟦?⟧':it.show));mut(arr);
+  poor=false;analyze(arr.filter(Boolean).join(', '),null,true);
+}
+$('info').addEventListener('click',e=>{
+  const i=+$('info').dataset.i;
+  if(e.target.id==='fixGo'){const v=$('fixIn').value.trim();if(v)reItems(a=>{a[i]=v})}
+  if(e.target.id==='fixDel')reItems(a=>{a[i]=''});
+});
+$('info').addEventListener('keydown',e=>{if(e.target.id==='fixIn'&&e.key==='Enter'){e.preventDefault();$('fixGo').click()}});
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  document.querySelectorAll('.chip.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const it=items[+b.dataset.i],box=$('info');box.classList.remove('hide');
+  let html;
+  if(it.d){
+    html=`<b>${esc(it.d.n)}</b>${esc(it.d.z)}<br><span class="fn">${esc(FN[it.d.f]||'其他')}</span>`+
+      (FNOTE[it.d.f]?`<p>${esc(FNOTE[it.d.f])}</p>`:'')+(it.fix?`<p>照片上的字：「${esc(it.raw)}」，字跡模糊，已依成分字典校正，請對照包裝確認。</p>`:'');
+  }else if(it.unk)html=`<b>無法辨識</b><p>照片中這一項看不清楚，請對照包裝輸入正確名稱。</p>`;
+  else html=`<b>${esc(it.show)}</b><p>成分字典中沒有這項的說明。若是錯字，可以直接修正。</p>`;
+  const val=it.d?it.d.n:(it.unk?'':it.show);
+  box.innerHTML=html+`<div class="fix"><input id="fixIn" value="${esc(val)}" placeholder="輸入正確的英文成分名稱" aria-label="修正成分名稱"><button type="button" id="fixGo">套用</button><button type="button" id="fixDel" class="del">刪除這項</button></div>`;
+  box.dataset.i=b.dataset.i;
+  if(it.unk)$('fixIn').focus({preventScroll:true});
+});
+
+let srcImg=null,rot=0,sel=null,drag=null;
+function rotated(){
+  const s=Math.min(1,3200/Math.max(srcImg.naturalWidth,srcImg.naturalHeight));
+  const w=Math.round(srcImg.naturalWidth*s),hh=Math.round(srcImg.naturalHeight*s),q=rot%2;
+  const c=document.createElement('canvas');c.width=q?hh:w;c.height=q?w:hh;
+  const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/2);x.drawImage(srcImg,-w/2,-hh/2,w,hh);
+  return c;
+}
+let rc=null;
+function drawCrop(){
+  const cv=$('cropCv'),W=cv.clientWidth||320,dpr=devicePixelRatio||1,H=Math.min(W*rc.height/rc.width,innerHeight*.6),Wd=H*rc.width/rc.height;
+  cv.style.height=H+'px';cv.style.width=Wd<W?Wd+'px':'100%';cv.style.margin='0 auto';
+  cv.width=Math.round(Math.min(W,Wd)*dpr);cv.height=Math.round(H*dpr);
+  const x=cv.getContext('2d');x.drawImage(rc,0,0,cv.width,cv.height);
+  if(sel){
+    const r=[sel.x*cv.width,sel.y*cv.height,sel.w*cv.width,sel.h*cv.height];
+    x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.rect(0,0,cv.width,cv.height);x.rect(r[0],r[1]+r[3],r[2],-r[3]);x.fill('evenodd');
+    x.strokeStyle='#84BD00';x.lineWidth=3*dpr;x.strokeRect(...r);
+  }
+}
+function showCrop(file){
+  const url=URL.createObjectURL(file);
+  const i=new Image();
+  i.onload=()=>{srcImg=i;rot=0;sel=null;rc=rotated();$('cropHint').classList.add('hide');delete $('cropHint').dataset.ok;
+    $('start').classList.add('hide');$('result').classList.add('hide');$('busy').classList.add('hide');$('crop').classList.remove('hide');
+    $('preview').src=url;requestAnimationFrame(drawCrop);$('crop').scrollIntoView({block:'start'})};
+  i.onerror=()=>{$('manual').classList.remove('hide');$('manualText').placeholder='這張照片無法開啟，請換一張，或直接輸入成分。'};
+  i.src=url;
+}
+const pt=e=>{const b=$('cropCv').getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),y:Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))}};
+$('cropCv').addEventListener('pointerdown',e=>{drag=pt(e);$('cropCv').setPointerCapture(e.pointerId)});
+$('cropCv').addEventListener('pointermove',e=>{if(!drag)return;const q=pt(e);sel={x:Math.min(drag.x,q.x),y:Math.min(drag.y,q.y),w:Math.abs(q.x-drag.x),h:Math.abs(q.y-drag.y)};drawCrop()});
+$('cropCv').addEventListener('pointerup',()=>{drag=null;if(sel&&(sel.w<.04||sel.h<.02)){sel=null;drawCrop()}});
+$('rotBtn').addEventListener('click',()=>{rot=(rot+1)%4;sel=null;rc=rotated();drawCrop()});
+$('allBtn').addEventListener('click',()=>{sel=null;drawCrop()});
+$('backBtn').addEventListener('click',()=>{$('crop').classList.add('hide');$('start').classList.remove('hide')});
+$('ocrGo').addEventListener('click',()=>{
+  if(!sel&&!$('cropHint').dataset.ok){$('cropHint').classList.remove('hide');$('cropHint').dataset.ok=1;return}
+  $('cropHint').classList.add('hide');ocr();
+});
+addEventListener('resize',()=>{if(rc&&!$('crop').classList.contains('hide'))drawCrop()});
+
+function skew(g,W,H){
+  const s=Math.min(1,500/W),w=Math.round(W*s),hh=Math.round(H*s),pts=[];let sum=0;
+  for(let y=0;y<hh;y++)for(let x=0;x<w;x++)sum+=g[Math.floor(y/s)*W+Math.floor(x/s)];
+  const mean=sum/(w*hh);
+  for(let y=0;y<hh;y++)for(let x=0;x<w;x++)if(g[Math.floor(y/s)*W+Math.floor(x/s)]<mean*.75)pts.push(x,y);
+  if(pts.length<200)return 0;
+  let best=0,bs=-1;
+  for(let a=-6;a<=6;a+=.5){const r=a*Math.PI/180,sn=Math.sin(r),cs=Math.cos(r),bins=new Float64Array(hh*2+w);
+    for(let i=0;i<pts.length;i+=2){const yy=Math.round(pts[i+1]*cs-pts[i]*sn+w);bins[yy]++}
+    let sc=0;for(const v of bins)sc+=v*v;if(sc>bs){bs=sc;best=a}}
+  return best;
+}
+function prep(){
+  const s=sel||{x:0,y:0,w:1,h:1};
+  const sx=s.x*rc.width,sy=s.y*rc.height,sw=Math.max(1,s.w*rc.width),sh=Math.max(1,s.h*rc.height);
+  const k=Math.min(3,Math.max(1,1200/sw,Math.min(2,2400/sw))),W=Math.round(sw*k),H=Math.round(sh*k);
+  let c=document.createElement('canvas');c.width=W;c.height=H;
+  let x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(rc,sx,sy,sw,sh,0,0,W,H);
+  const d=x.getImageData(0,0,W,H),p=d.data,n=W*H,g=new Float32Array(n);let sum=0;
+  for(let i=0;i<n;i++){g[i]=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;sum+=g[i]}
+  if(sum/n<110)for(let i=0;i<n;i++)g[i]=255-g[i];
+  const R=Math.max(1,Math.round(2*k)),I=new Float64Array((W+1)*(H+1));
+  for(let y=0;y<H;y++){let r=0;for(let xx=0;xx<W;xx++){r+=g[y*W+xx];I[(y+1)*(W+1)+xx+1]=I[y*(W+1)+xx+1]+r}}
+  const o=new Float32Array(n);
+  for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);
+    for(let xx=0;xx<W;xx++){const x0=Math.max(0,xx-R),x1=Math.min(W,xx+R+1);
+      const m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((y1-y0)*(x1-x0));
+      o[y*W+xx]=g[y*W+xx]+1.8*(g[y*W+xx]-m)}}
+  const hist=new Uint32Array(256);for(let i=0;i<n;i++)hist[Math.max(0,Math.min(255,o[i]|0))]++;
+  let lo=0,hi=255,acc=0;for(;lo<255;lo++){acc+=hist[lo];if(acc>n*.02)break}acc=0;for(;hi>0;hi--){acc+=hist[hi];if(acc>n*.02)break}
+  const sc=255/Math.max(1,hi-lo);
+  for(let i=0;i<n;i++){const v=Math.max(0,Math.min(255,(o[i]-lo)*sc));g[i]=v;p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255}
+  x.putImageData(d,0,0);
+  const ang=skew(g,W,H);
+  if(Math.abs(ang)>=.5){
+    const c2=document.createElement('canvas');c2.width=W;c2.height=H;const y=c2.getContext('2d');
+    y.fillStyle='#fff';y.fillRect(0,0,W,H);y.translate(W/2,H/2);y.rotate(-ang*Math.PI/180);y.drawImage(c,-W/2,-H/2);c=c2;
+  }
+  return c;
+}
+
+function findList(lines,cv){
+  const L=lines.map(l=>{const ws=l.words.map(w=>w.text);const s=ws.filter(tokHit).length+(/ingredients?|aqua\b/i.test(l.text)?2:0);return{b:l.bbox,s,n:ws.length}}).filter(l=>l.s>=1&&l.s/Math.max(1,l.n)>=.25).sort((a,b)=>a.b.y0-b.b.y0);
+  if(!L.length)return null;
+  const hs=L.map(l=>l.b.y1-l.b.y0).sort((a,b)=>a-b),mh=hs[hs.length>>1];
+  const gs=[];let g=[L[0]];
+  for(let i=1;i<L.length;i++){if(L[i].b.y0-Math.max(...g.map(x=>x.b.y1))<=2.6*mh)g.push(L[i]);else{gs.push(g);g=[L[i]]}}
+  gs.push(g);
+  const best=gs.sort((a,b)=>b.reduce((s,x)=>s+x.s,0)-a.reduce((s,x)=>s+x.s,0))[0];
+  if(best.reduce((s,x)=>s+x.s,0)<2)return null;
+  const W=cv.width,H=cv.height,pad=mh*1.7;
+  const x0=Math.max(0,Math.min(...best.map(l=>l.b.x0))-mh*1.5),x1=Math.min(W,Math.max(...best.map(l=>l.b.x1))+mh);
+  const y0=Math.max(0,Math.min(...best.map(l=>l.b.y0))-pad),y1=Math.min(H,Math.max(...best.map(l=>l.b.y1))+pad);
+  return{x:Math.round(x0),y:Math.round(y0),w:Math.round(x1-x0),h:Math.round(y1-y0)};
+}
+
+function build(data){
+  let nW=0,nLow=0;const L=[];
+  (data.lines||[]).forEach(l=>{
+    const d=[];
+    l.words.forEach(w=>{
+      const t=w.text.trim();if(!t)return;
+      if(!/[A-Za-z0-9]/.test(t)){if(/^[,;()\/\-.:]+$/.test(t)&&w.confidence>=30)d.push(t);return}
+      nW++;
+      if(w.confidence<LOWCONF){nLow++;const m=t.match(/^(.*?)([,;.]?)$/);d.push('⟦'+m[1]+'⟧'+m[2])}else d.push(t);
+    });
+    if(d.length)L.push(d.join(' '));
+  });
+  return{text:L.join('\n'),poor:nW<3||nLow/Math.max(1,nW)>.5};
+}
+
+let worker=null;
+async function ocr(){
+  $('crop').classList.add('hide');$('result').classList.add('hide');$('busy').classList.remove('hide');
+  const setP=(v,t)=>{$('barFill').style.width=Math.round(v*100)+'%';$('busyMsg').textContent=t};
+  setP(.05,'處理照片中…');
+  try{
+    await new Promise(r=>setTimeout(r,30));
+    const cv=prep();
+    $('preview').src=cv.toDataURL('image/jpeg',.7);
+    if(!window.Tesseract)throw new Error('lib');
+    if(!worker){
+      setP(.1,'第一次使用需載入辨識模組，約 10 秒…');
+      const u=f=>new URL(f,location.href).href;
+      worker=await Tesseract.createWorker('eng',1,{workerPath:u('worker-wrap.js'),corePath:u('./'),langPath:u('.'),workerBlobURL:false,cacheMethod:'none',logger:m=>{
+        if(m.status==='recognizing text')setP(Math.min(.98,parseFloat($('barFill').style.width)/100+.01),$('busyMsg').textContent);
+        else if(m.progress!=null)setP(.1+m.progress*.2,'載入辨識模組…');
+      }});
+    }
+    await worker.setParameters({tessedit_pageseg_mode:sel?'4':'3'});
+    setP(.3,'尋找成分區…');
+    const data1=(await worker.recognize(cv)).data;let data2=null;
+    const box=findList(data1.lines||[],cv);
+    if(box){
+      const c2=document.createElement('canvas');c2.width=box.w;c2.height=box.h;
+      c2.getContext('2d').drawImage(cv,box.x,box.y,box.w,box.h,0,0,box.w,box.h);
+      $('preview').src=c2.toDataURL('image/jpeg',.7);
+      await worker.setParameters({tessedit_pageseg_mode:'6'});
+      setP(.65,'精準辨識成分中…');
+      data2=(await worker.recognize(c2)).data;
+    }
+    const r1=build(data1),r2=data2?build(data2):null;
+    const sc=r=>splitIng(r.text).filter(s=>{const L=lookup1(plain(s));return L&&L.d.k}).length;
+    const pick=r2&&sc(r2)>=sc(r1)?r2:r1,alt=pick===r1?r2:r1;
+    poor=pick.poor;
+    analyze(pick.text,alt&&alt.text);
+  }catch(e){
+    console.error(e);worker=null;
+    $('busy').classList.add('hide');$('start').classList.remove('hide');$('manual').classList.remove('hide');
+    $('manualText').placeholder='照片辨識失敗，請重新拍攝，或直接在這裡輸入成分。';
+  }
+}
+
+const onFile=e=>{const f=e.target.files[0];if(f)showCrop(f);e.target.value=''};
+$('cam').addEventListener('change',onFile);
+$('pick').addEventListener('change',onFile);
+$('typeBtn').addEventListener('click',()=>{$('manual').classList.toggle('hide');$('manualText').focus()});
+$('manualGo').addEventListener('click',()=>{
+  const v=$('manualText').value.trim();if(!v)return;
+  poor=false;srcImg=null;$('start').classList.add('hide');analyze(v);
+});
+$('reGo').addEventListener('click',()=>{
+  const v=$('editText').value;poor=false;
+  analyze(v.replaceAll(UNK,'⟦?⟧'));
+});
+$('recropBtn').addEventListener('click',()=>{$('result').classList.add('hide');$('crop').classList.remove('hide');drawCrop();$('crop').scrollIntoView({block:'start'})});
+$('againBtn').addEventListener('click',()=>{
+  $('result').classList.add('hide');$('start').classList.remove('hide');$('manual').classList.add('hide');
+  $('manualText').value='';window.scrollTo({top:0,behavior:'smooth'});
+});
+document.querySelectorAll('.js-line,.js-scalp').forEach(a=>{
+  const u=a.classList.contains('js-line')?LINKS.line:LINKS.scalp;
+  if(u){a.href=u;a.target='_blank';a.rel='noopener'}
+  else a.addEventListener('click',e=>{e.preventDefault();a.textContent='連結即將開放'});
+});
+$('see16').addEventListener('click',()=>$('free16').scrollIntoView({behavior:'smooth',block:'start'}));
+const step=d=>{const r=$('rail'),c=r.firstElementChild;if(c)r.scrollBy({left:d*(c.offsetWidth+10),behavior:'smooth'})};
+$('rPrev').addEventListener('click',()=>step(-1));$('rNext').addEventListener('click',()=>step(1));
+$('rail').addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+$('rail').tabIndex=0;
+document.querySelectorAll('.js-line').forEach(a=>a.addEventListener('click',()=>{
+  const m=$('copyMsg');
+  navigator.clipboard.writeText(window._summary||'').then(()=>{m.textContent='已複製檢測結果！到 LINE 聊天室貼上傳給我們，並留下你的回饋即可。'}).catch(()=>{m.textContent='無法自動複製，請到 LINE 告訴我們你的檢測結果與回饋。'});
+}));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.item>button');if(!b)return;
+  const m=b.nextElementSibling,open=m.classList.toggle('hide');b.setAttribute('aria-expanded',String(!open));
+});
+}
+</script>
+</body>
+</html>
